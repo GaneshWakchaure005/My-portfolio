@@ -1,8 +1,5 @@
-"use client";
-
 import React from "react";
-import { motion } from "framer-motion";
-import { Code2, Server, Rocket, ArrowUpRight, Sparkles } from "lucide-react";
+import { Code2 } from "lucide-react";
 import { SERVICES } from "@/lib/constants";
 
 // Icon mapping matching the reference design
@@ -35,7 +32,7 @@ export function Services() {
   return (
     <section
       id="services"
-      aria-label="Services & Freelance Expertise"
+      aria-labelledby="services-heading"
       className="relative w-full py-28 px-6 sm:px-10 lg:px-16 border-t border-slate-900 bg-[#020814] overflow-hidden"
     >
       {/* Subtle ambient lighting */}
@@ -51,11 +48,9 @@ export function Services() {
           </div>
 
           {/* Heading: Services & Expertise */}
-          <h2 className="text-3xl sm:text-4xl md:text-5xl font-bold tracking-tight font-sans text-white">
-            Services &{" "}
-            <span className="text-amber-400 bg-gradient-to-r from-amber-400 to-yellow-400 bg-clip-text text-transparent">
-              Expertise
-            </span>
+          <h2 id="services-heading" className="text-3xl sm:text-4xl md:text-5xl font-bold tracking-tight font-sans text-white">
+            Freelance{" "}
+            <span className="text-amber-400 bg-gradient-to-r from-amber-400 to-yellow-400 bg-clip-text text-transparent">Web Development Services</span>
           </h2>
 
           {/* Freelancer Subtitle */}
@@ -66,21 +61,16 @@ export function Services() {
 
         {/* 3 Services Cards Grid */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6 lg:gap-8 mb-12">
-          {SERVICES.map((service, index) => {
+          {SERVICES.map((service) => {
             const icon =
               SERVICE_ICONS[service.iconName as keyof typeof SERVICE_ICONS] || (
                 <Code2 className="w-5 h-5 text-amber-400" />
               );
 
             return (
-              <motion.div
+              <div
                 key={service.id}
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ duration: 0.5, delay: index * 0.15 }}
-                whileHover={{ y: -6 }}
-                className="rounded-2xl p-7 sm:p-8 bg-[#030816]/80 backdrop-blur-xl border border-slate-800/80 hover:border-amber-400/50 hover:shadow-[0_20px_45px_rgba(245,158,11,0.12)] transition-all duration-300 flex flex-col justify-between group"
+                className="rounded-2xl p-7 sm:p-8 bg-[#030816]/80 backdrop-blur-xl border border-slate-800/80 motion-safe:hover:-translate-y-1.5 hover:border-amber-400/50 hover:shadow-[0_20px_45px_rgba(245,158,11,0.12)] transition-all duration-300 flex flex-col justify-between group"
               >
                 <div>
                   {/* Icon Box with amber border matching reference */}
@@ -110,7 +100,7 @@ export function Services() {
                     </span>
                   ))}
                 </div>
-              </motion.div>
+              </div>
             );
           })}
         </div>

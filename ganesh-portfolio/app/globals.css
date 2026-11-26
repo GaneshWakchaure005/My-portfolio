@@ -142,3 +142,42 @@ body {
     scroll-behavior: auto !important;
   }
 }
+
+.hero-background {
+  background-image: url("/images/hero-background-desktop.webp");
+  transition: transform 160ms ease-out;
+}
+
+@media (max-width: 639px) {
+  .hero-background {
+    background-image: url("/images/hero-background-mobile.webp");
+  }
+}
+
+.hero-portrait-card {
+  transition: transform 220ms ease-out;
+}
+
+.hero-portrait-light {
+  background: radial-gradient(circle 320px at 50% 35%, rgba(56, 189, 248, 0.08), transparent 70%);
+}
+
+.hero-cursor-glow {
+  background: radial-gradient(circle 240px at center, rgba(0, 191, 255, 0.22), rgba(0, 140, 255, 0.05) 45%, transparent 70%);
+  opacity: 0;
+  transform: translate3d(calc(var(--hero-cursor-x, 250px) - 250px), calc(var(--hero-cursor-y, 250px) - 250px), 0);
+  transition: opacity 500ms ease-out;
+}
+
+[data-pointer-active] .hero-cursor-glow {
+  opacity: 1;
+}
+
+[data-pointer-active] .hero-background {
+  transform: translate3d(var(--hero-background-x), var(--hero-background-y), 0);
+}
+
+[data-pointer-active] .hero-portrait-card {
+  transform: perspective(1200px) translate3d(var(--hero-portrait-x), var(--hero-portrait-y), 0)
+    rotateX(var(--hero-portrait-tilt-x)) rotateY(var(--hero-portrait-tilt-y));
+}

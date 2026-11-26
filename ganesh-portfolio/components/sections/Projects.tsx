@@ -1,13 +1,6 @@
-"use client";
-
 import React from "react";
 import Image from "next/image";
-import {
-  Terminal,
-  Sparkles,
-  ArrowUpRight,
-  ImageIcon,
-} from "lucide-react";
+import { ArrowUpRight, ImageIcon } from "lucide-react";
 import { GithubIcon } from "@/components/ui/Icons";
 import { PROJECTS, type Project } from "@/lib/projects";
 
@@ -19,7 +12,8 @@ interface ProjectCardProps {
 
 function ProjectCard({ project, index, total }: ProjectCardProps) {
   return (
-    <div
+    <article
+      aria-labelledby={`project-${project.id}-heading`}
       className="sticky w-full mb-20 sm:mb-28 lg:mb-36 last:mb-0"
       style={{
         // Each card stops slightly lower than the previous one, stacking in view
@@ -68,7 +62,7 @@ function ProjectCard({ project, index, total }: ProjectCardProps) {
                   <span className="font-mono text-[11px] text-cyan-400/90 uppercase tracking-widest sm:hidden block mb-1">
                     {project.category}
                   </span>
-                  <h3 className="text-2xl sm:text-3xl lg:text-4xl font-bold text-white font-sans tracking-tight">
+                  <h3 id={`project-${project.id}-heading`} className="text-2xl sm:text-3xl lg:text-4xl font-bold text-white font-sans tracking-tight">
                     {project.title}
                   </h3>
                 </div>
@@ -170,7 +164,7 @@ function ProjectCard({ project, index, total }: ProjectCardProps) {
           </div>
         </div>
       </div>
-    </div>
+    </article>
   );
 }
 
@@ -178,7 +172,7 @@ export function Projects() {
   return (
     <section
       id="projects"
-      aria-label="Engineered Projects & Systems"
+      aria-labelledby="projects-heading"
       className="relative w-full py-28 px-4 sm:px-8 lg:px-16 border-t border-slate-900 bg-[#020814]"
     >
       {/* Background ambient lighting - clipped in its own container so section sticky is unaffected */}
@@ -195,11 +189,9 @@ export function Projects() {
             <span>PORTFOLIO SHOWCASE</span>
           </div>
 
-          <h2 className="text-3xl sm:text-4xl md:text-5xl font-bold tracking-tight font-sans text-white">
-            Things I&apos;ve{" "}
-            <span className="text-amber-400 bg-gradient-to-r from-amber-400 to-yellow-400 bg-clip-text text-transparent">
-              built.
-            </span>
+          <h2 id="projects-heading" className="text-3xl sm:text-4xl md:text-5xl font-bold tracking-tight font-sans text-white">
+            Featured{" "}
+            <span className="text-amber-400 bg-gradient-to-r from-amber-400 to-yellow-400 bg-clip-text text-transparent">Projects</span>
           </h2>
         </div>
 

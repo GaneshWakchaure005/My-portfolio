@@ -1,130 +1,64 @@
-import React from "react";
-import { DEVELOPER_INFO, PROJECTS } from "@/lib/constants";
+import { DEVELOPER_INFO, SOCIAL_IMAGE } from "@/lib/constants";
+import { PROJECTS } from "@/lib/projects";
 
 export function JsonLd() {
-  const baseUrl = DEVELOPER_INFO.siteUrl || "https://ganeshwakchaure.dev";
-
-  const personSchema = {
+  const siteUrl = DEVELOPER_INFO.siteUrl;
+  const personId = `${siteUrl}#ganesh-wakchaure`;
+  const websiteId = `${siteUrl}#website`;
+  const schema = {
     "@context": "https://schema.org",
-    "@type": "Person",
-    name: DEVELOPER_INFO.name,
-    alternateName: ["Ganesh", "Ganesh Wakchaure Dev"],
-    url: baseUrl,
-    image: `${baseUrl}/images/ganesh-profile.png`,
-    jobTitle: DEVELOPER_INFO.role,
-    description: DEVELOPER_INFO.bio,
-    email: `mailto:${DEVELOPER_INFO.email}`,
-    telephone: DEVELOPER_INFO.phone,
-    address: {
-      "@type": "PostalAddress",
-      addressLocality: "Nashik",
-      addressRegion: "Maharashtra",
-      addressCountry: "IN",
-    },
-    alumniOf: {
-      "@type": "CollegeOrUniversity",
-      name: "Sir Visvesvaraya Institute of Technology (SVIT), Nashik",
-      sameAs: "https://www.svitnashik.in",
-    },
-    sameAs: [
-      DEVELOPER_INFO.github,
-      DEVELOPER_INFO.linkedin,
-      DEVELOPER_INFO.instagram,
-    ],
-    knowsAbout: [
-      "Full Stack Web Development",
-      "React.js",
-      "Node.js",
-      "Express.js",
-      "MongoDB",
-      "MERN Stack",
-      "Next.js",
-      "TypeScript",
-      "JavaScript",
-      "Tailwind CSS",
-      "RESTful APIs",
-      "Three.js",
-      "Interactive Web Applications",
-      "Geospatial Systems",
-      "Distributed Systems",
-    ],
-  };
-
-  const websiteSchema = {
-    "@context": "https://schema.org",
-    "@type": "WebSite",
-    name: DEVELOPER_INFO.name,
-    alternateName: [
-      "Ganesh Wakchaure",
-      "Ganesh Wakchaure Portfolio",
-      "Ganesh Wakchaure Website",
-    ],
-    url: baseUrl,
-    description: DEVELOPER_INFO.tagline,
-    author: {
-      "@type": "Person",
-      name: DEVELOPER_INFO.name,
-    },
-    inLanguage: "en-US",
-  };
-
-  const profilePageSchema = {
-    "@context": "https://schema.org",
-    "@type": "ProfilePage",
-    dateCreated: "2024-01-01T00:00:00+05:30",
-    dateModified: new Date().toISOString(),
-    mainEntity: {
-      "@type": "Person",
-      name: DEVELOPER_INFO.name,
-      description: DEVELOPER_INFO.bio,
-      image: `${baseUrl}/images/ganesh-profile.png`,
-      sameAs: [
-        DEVELOPER_INFO.github,
-        DEVELOPER_INFO.linkedin,
-        DEVELOPER_INFO.instagram,
-      ],
-    },
-  };
-
-  const projectsSchema = {
-    "@context": "https://schema.org",
-    "@type": "ItemList",
-    itemListElement: PROJECTS.map((proj, idx) => ({
-      "@type": "ListItem",
-      position: idx + 1,
-      item: {
-        "@type": "SoftwareApplication",
-        name: proj.title,
-        description: proj.description,
-        applicationCategory: "DeveloperApplication",
-        operatingSystem: "Web",
-        author: {
-          "@type": "Person",
-          name: DEVELOPER_INFO.name,
-        },
-        url: proj.githubUrl || baseUrl,
+    "@graph": [
+      {
+        "@type": "WebSite",
+        "@id": websiteId,
+        url: siteUrl,
+        name: DEVELOPER_INFO.name,
+        inLanguage: "en-IN",
+        publisher: { "@id": personId },
       },
-    })),
+      {
+        "@type": "ProfilePage",
+        "@id": `${siteUrl}#profile`,
+        url: siteUrl,
+        name: `${DEVELOPER_INFO.name}’s portfolio`,
+        isPartOf: { "@id": websiteId },
+        mainEntity: {
+          "@type": "Person",
+          "@id": personId,
+          name: DEVELOPER_INFO.name,
+          url: siteUrl,
+          jobTitle: "Full Stack Developer",
+          image: new URL(SOCIAL_IMAGE.url, siteUrl).href,
+          description: DEVELOPER_INFO.bio,
+          sameAs: [
+            DEVELOPER_INFO.github,
+            DEVELOPER_INFO.linkedin,
+            DEVELOPER_INFO.instagram,
+          ],
+        },
+      },
+      {
+        "@type": "ItemList",
+        "@id": `${siteUrl}#projects`,
+        name: "Featured Projects",
+        itemListElement: PROJECTS.map((project, index) => ({
+          "@type": "ListItem",
+          position: index + 1,
+          item: {
+            "@type": "CreativeWork",
+            name: project.title,
+            description: project.shortDescription,
+            url: project.liveUrl || project.githubUrl,
+          },
+        })),
+      },
+    ],
   };
 
   return (
-    <>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(personSchema) }}
-      />
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(websiteSchema) }}
-      />
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(profilePageSchema) }}
-      />
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(projectsSchema) }}
-      />
-    </>
+    <script
+      type="application/ld+json"
+      dangerouslySetInnerHTML={{ __html: JSON.stringify(schema).replace(/</g, "\\u003c") }}
+    />
   );
 }

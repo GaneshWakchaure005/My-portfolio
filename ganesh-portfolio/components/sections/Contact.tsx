@@ -67,7 +67,7 @@ export function Contact() {
   return (
     <section
       id="contact"
-      aria-label="Contact Ganesh Wakchaure"
+      aria-labelledby="contact-heading"
       className="relative w-full py-24 sm:py-28 px-6 sm:px-10 lg:px-16 border-t border-slate-900 bg-[#020814] overflow-hidden"
     >
       {/* Ambient background glow */}
@@ -77,11 +77,9 @@ export function Contact() {
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-16 items-start">
           {/* Left Column: Let's work together & Contact Info */}
           <div className="flex flex-col">
-            <h2 className="text-4xl sm:text-5xl lg:text-6xl font-extrabold text-white font-sans tracking-tight leading-[1.1] mb-5">
-              Let&apos;s work <br />
-              <span className="text-amber-400 bg-gradient-to-r from-amber-400 to-yellow-400 bg-clip-text text-transparent">
-                together
-              </span>
+            <h2 id="contact-heading" className="text-4xl sm:text-5xl lg:text-6xl font-extrabold text-white font-sans tracking-tight leading-[1.1] mb-5">
+              Contact{" "}
+              <span className="text-amber-400 bg-gradient-to-r from-amber-400 to-yellow-400 bg-clip-text text-transparent">Ganesh Wakchaure</span>
             </h2>
 
             <p className="text-slate-300 text-base sm:text-lg leading-relaxed max-w-lg mb-10 font-normal">
@@ -189,9 +187,9 @@ export function Contact() {
                 <div className="w-12 h-12 rounded-full bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-center text-emerald-400 mb-2">
                   <Check className="w-6 h-6" />
                 </div>
-                <h4 className="text-xl font-bold text-white font-sans">
+                <p role="status" className="text-xl font-bold text-white font-sans">
                   Message Sent!
-                </h4>
+                </p>
 
                 <p className="text-sm text-slate-400 max-w-sm">
                   Thanks for reaching out! Your message has been sent successfully.

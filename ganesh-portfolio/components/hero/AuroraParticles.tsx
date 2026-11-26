@@ -5,29 +5,33 @@ import * as THREE from "three";
 import { useFrame, useThree } from "@react-three/fiber";
 import { AURORA_CONFIG } from "@/lib/constants";
 
+function createRandomSequence(seed: number) {
+  // Keep particle positions stable when the canvas re-renders or resizes.
+  let state = seed;
+  return () => {
+    state = (Math.imul(state, 1664525) + 1013904223) >>> 0;
+    return state / 2 ** 32;
+  };
+}
+
 interface AuroraParticlesProps {
-  isMobile: boolean;
   cursorPosRef: React.RefObject<THREE.Vector3>;
   isCursorActiveRef: React.RefObject<boolean>;
-  isReducedMotion: boolean;
 }
 
 export function AuroraParticles({
-  isMobile,
   cursorPosRef,
   isCursorActiveRef,
-  isReducedMotion,
 }: AuroraParticlesProps) {
   const pointsRef = useRef<THREE.Points>(null);
   const streaksRef = useRef<THREE.LineSegments>(null);
   const { viewport } = useThree();
 
-  const particleCount = isMobile
-    ? AURORA_CONFIG.MOBILE_PARTICLE_COUNT
-    : AURORA_CONFIG.PARTICLE_COUNT;
+  const particleCount = AURORA_CONFIG.PARTICLE_COUNT;
 
   // Initialize atmospheric particles
   const { positions, originalPositions, seeds, colors } = useMemo(() => {
+    const random = createRandomSequence(42);
     const pos = new Float32Array(particleCount * 3);
     const orig = new Float32Array(particleCount * 3);
     const s = new Float32Array(particleCount * 3);
@@ -38,9 +42,9 @@ export function AuroraParticles({
 
     for (let i = 0; i < particleCount; i++) {
       // Distribute broadly, biased towards center & right
-      const x = (Math.random() - 0.3) * viewport.width * 1.1;
-      const y = (Math.random() - 0.5) * viewport.height * 1.1;
-      const z = (Math.random() - 0.5) * 3.5;
+      const x = (random() - 0.3) * viewport.width * 1.1;
+      const y = (random() - 0.5) * viewport.height * 1.1;
+      const z = (random() - 0.5) * 3.5;
 
       pos[i * 3] = x;
       pos[i * 3 + 1] = y;
@@ -50,11 +54,11 @@ export function AuroraParticles({
       orig[i * 3 + 1] = y;
       orig[i * 3 + 2] = z;
 
-      s[i * 3] = Math.random() * 50;
-      s[i * 3 + 1] = 0.2 + Math.random() * 0.4; // speed
-      s[i * 3 + 2] = 0.5 + Math.random() * 0.5; // size variation
+      s[i * 3] = random() * 50;
+      s[i * 3 + 1] = 0.2 + random() * 0.4; // speed
+      s[i * 3 + 2] = 0.5 + random() * 0.5; // size variation
 
-      const pColor = Math.random() > 0.4 ? cyan : blue;
+      const pColor = random() > 0.4 ? cyan : blue;
       col[i * 3] = pColor.r * 0.35;
       col[i * 3 + 1] = pColor.g * 0.35;
       col[i * 3 + 2] = pColor.b * 0.35;
@@ -69,8 +73,9 @@ export function AuroraParticles({
   }, [particleCount, viewport.width, viewport.height]);
 
   // Subtle Light Streaks
-  const streakCount = isMobile ? 2 : AURORA_CONFIG.STREAK_COUNT;
+  const streakCount = AURORA_CONFIG.STREAK_COUNT;
   const { streakPositions, streakColors, streakVelocities } = useMemo(() => {
+    const random = createRandomSequence(84);
     const pos = new Float32Array(streakCount * 2 * 3);
     const col = new Float32Array(streakCount * 2 * 3);
     const vel = new Float32Array(streakCount);
@@ -78,10 +83,10 @@ export function AuroraParticles({
     const streakColor = new THREE.Color(AURORA_CONFIG.COLORS.BLUE_VIBRANT);
 
     for (let i = 0; i < streakCount; i++) {
-      const x = (Math.random() - 0.1) * viewport.width * 0.8;
-      const y = (Math.random() - 0.5) * viewport.height * 0.9;
-      const z = (Math.random() - 0.5) * 2;
-      const length = 0.6 + Math.random() * 0.8;
+      const x = (random() - 0.1) * viewport.width * 0.8;
+      const y = (random() - 0.5) * viewport.height * 0.9;
+      const z = (random() - 0.5) * 2;
+      const length = 0.6 + random() * 0.8;
 
       const idx = i * 6;
       pos[idx] = x;
@@ -102,7 +107,7 @@ export function AuroraParticles({
       col[idx + 4] = streakColor.g * 0.08;
       col[idx + 5] = streakColor.b * 0.15;
 
-      vel[i] = 0.2 + Math.random() * 0.3;
+      vel[i] = 0.2 + random() * 0.3;
     }
 
     return {
@@ -125,7 +130,7 @@ export function AuroraParticles({
     const time = state.clock.getElapsedTime();
 
     const cursor = cursorPosRef.current;
-    const isCursorActive = isCursorActiveRef.current && !isReducedMotion;
+    const isCursorActive = isCursorActiveRef.current;
     const interactionRadiusSq = 2.4 * 2.4;
 
     // 1. Update Atmospheric Dust Particles
@@ -139,12 +144,12 @@ export function AuroraParticles({
       const origZ = originalPositions[idx + 2];
 
       // Slow organic ambient drift
-      let driftX = Math.sin(time * 0.2 * speed + seedTime) * 0.22;
-      let driftY = Math.cos(time * 0.18 * speed + seedTime * 1.3) * 0.18;
+      const driftX = Math.sin(time * 0.2 * speed + seedTime) * 0.22;
+      const driftY = Math.cos(time * 0.18 * speed + seedTime * 1.3) * 0.18;
 
       let currentX = origX + driftX;
       let currentY = origY + driftY;
-      let currentZ = origZ;
+      const currentZ = origZ;
 
       // Cursor interaction: subtle attraction & brightness boost
       if (isCursorActive && cursor) {
@@ -177,7 +182,7 @@ export function AuroraParticles({
     colAttr.needsUpdate = true;
 
     // 2. Update Light Streaks
-    if (streaksRef.current && !isReducedMotion) {
+    if (streaksRef.current) {
       const sGeo = streaksRef.current.geometry;
       const sPosAttr = sGeo.attributes.position as THREE.BufferAttribute;
       if (sPosAttr) {
@@ -221,7 +226,7 @@ export function AuroraParticles({
           />
         </bufferGeometry>
         <pointsMaterial
-          size={isMobile ? 0.04 : 0.055}
+          size={0.055}
           vertexColors
           transparent
           opacity={0.65}

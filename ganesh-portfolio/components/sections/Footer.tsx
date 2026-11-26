@@ -1,15 +1,9 @@
-"use client";
-
 import React from "react";
 import { Terminal, ArrowUp } from "lucide-react";
 import { GithubIcon, LinkedinIcon, InstagramIcon } from "@/components/ui/Icons";
 import { DEVELOPER_INFO } from "@/lib/constants";
 
 export function Footer() {
-  const scrollToTop = () => {
-    window.scrollTo({ top: 0, behavior: "smooth" });
-  };
-
   return (
     <footer className="w-full border-t border-slate-900 bg-[#020713] py-12 px-6 sm:px-10 lg:px-16 text-slate-500">
       <div className="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-6">
@@ -65,14 +59,13 @@ export function Footer() {
             </a>
           </div>
 
-          <button
-            type="button"
-            onClick={scrollToTop}
+          <a
+            href="#hero"
             aria-label="Scroll to top"
             className="p-2 rounded-lg bg-slate-900 border border-slate-800 text-slate-400 hover:text-white hover:border-cyan-500/40 transition-colors ml-2"
           >
             <ArrowUp className="w-4 h-4" />
-          </button>
+          </a>
         </div>
       </div>
     </footer>

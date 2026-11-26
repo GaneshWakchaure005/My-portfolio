@@ -1,6 +1,5 @@
 export const AURORA_CONFIG = {
   PARTICLE_COUNT: 42,
-  MOBILE_PARTICLE_COUNT: 16,
   STREAK_COUNT: 4,
   CURSOR_FIELD_RADIUS: 220, // in pixels
   PARALLAX: {
@@ -21,8 +20,6 @@ export const AURORA_CONFIG = {
 };
 
 export const PORTRAIT_CONFIG = {
-  LOCAL_IMAGE: '/images/ganesh-profile.png',
-  FALLBACK_IMAGE: 'https://res.cloudinary.com/did8mktr3/image/upload/v1791113757/ganesh-photo_zi5zvw.webp',
   TILT_MAX_X: 3.5, // degrees
   TILT_MAX_Y: 4.5, // degrees
   SHIFT_MAX_X: 14, // pixels
@@ -54,6 +51,13 @@ export const DEVELOPER_INFO = {
     "Tailwind CSS",
     "Cloudflare",
   ],
+};
+
+export const SOCIAL_IMAGE = {
+  url: "/images/ganesh-social.jpg",
+  width: 1200,
+  height: 630,
+  alt: "Portrait of Ganesh Wakchaure",
 };
 
 export const NAV_LINKS = [

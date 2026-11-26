@@ -1,17 +1,47 @@
+import type { Metadata } from "next";
+import { JsonLd } from "@/components/seo/JsonLd";
+import { DEVELOPER_INFO, SOCIAL_IMAGE } from "@/lib/constants";
 import { Navbar } from "@/components/navigation/Navbar";
 import { Hero } from "@/components/hero/Hero";
 import { About } from "@/components/sections/About";
 import { Services } from "@/components/sections/Services";
 import { Skills } from "@/components/sections/Skills";
 import { Projects } from "@/components/sections/Projects";
-// import { Experience } from "@/components/sections/Experience";
 import { Achievements } from "@/components/sections/Achievements";
 import { Contact } from "@/components/sections/Contact";
 import { Footer } from "@/components/sections/Footer";
 
+const title = "Ganesh Wakchaure | Full Stack Developer & Freelancer";
+const description =
+  "Ganesh Wakchaure is a freelance full stack developer in Nashik and Pune, India. Explore React and Node.js projects, web development services, and contact details.";
+
+export const metadata: Metadata = {
+  title,
+  description,
+  alternates: { canonical: "/" },
+  openGraph: {
+    title,
+    description,
+    url: "/",
+    siteName: DEVELOPER_INFO.name,
+    locale: "en_IN",
+    type: "website",
+    images: [SOCIAL_IMAGE],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title,
+    description,
+    images: [{ url: SOCIAL_IMAGE.url, alt: SOCIAL_IMAGE.alt }],
+  },
+  robots: { "max-image-preview": "large" },
+};
+
 export default function Home() {
   return (
     <div className="relative min-h-screen w-full bg-[#020814] text-slate-100 flex flex-col font-sans selection:bg-cyan-500/30 selection:text-white">
+      <JsonLd />
+
       {/* Skip to Main Content Link for Screen Readers and Keyboard Accessibility */}
       <a
         href="#main-content"
@@ -39,7 +69,6 @@ export default function Home() {
 
         {/* Section 03: Production Systems & Featured Projects */}
         <Projects />
-
 
         {/* Section 05: Honors, Hackathons & Verifiable Credentials */}
         <Achievements />

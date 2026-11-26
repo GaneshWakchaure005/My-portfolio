@@ -1,14 +1,9 @@
-"use client";
-
 import React from "react";
-import { motion } from "framer-motion";
 import {
-  Terminal,
   Layout,
   Server,
   Cloud,
   Wrench,
-  Sparkles,
   type LucideIcon,
 } from "lucide-react";
 
@@ -519,7 +514,7 @@ export function Skills() {
   return (
     <section
       id="skills"
-      aria-label="Technical Skills & Competencies"
+      aria-labelledby="skills-heading"
       className="relative w-full py-24 sm:py-28 px-4 sm:px-8 lg:px-12 border-t border-slate-900 bg-[#020814] overflow-hidden"
     >
       {/* Ambient background glows */}
@@ -534,11 +529,9 @@ export function Skills() {
             <span>TECHNICAL ECOSYSTEM</span>
           </div>
 
-          <h2 className="text-3xl sm:text-4xl md:text-5xl font-bold tracking-tight font-sans text-white">
-            Specialized stack &{" "}
-            <span className="text-amber-400 bg-gradient-to-r from-amber-400 to-yellow-400 bg-clip-text text-transparent">
-              arsenal.
-            </span>
+          <h2 id="skills-heading" className="text-3xl sm:text-4xl md:text-5xl font-bold tracking-tight font-sans text-white">
+            Technical{" "}
+            <span className="text-amber-400 bg-gradient-to-r from-amber-400 to-yellow-400 bg-clip-text text-transparent">Skills</span>
           </h2>
         </div>
 
@@ -582,21 +575,13 @@ export function Skills() {
                 {/* Row Stack of Interactive Logo Cards */}
                 <div className="flex flex-wrap items-center gap-2.5 sm:gap-3.5 lg:gap-4">
                   {row.skills.map((skill) => (
-                    <motion.div
+                    <div
                       key={skill.name}
-                      whileHover={{
-                        scale: 1.1,
-                        y: -4,
-                        boxShadow: `0 14px 28px -4px ${skill.brandColor}38, 0 0 16px ${skill.brandColor}24`,
-                        borderColor: `${skill.brandColor}80`,
-                      }}
-                      whileTap={{ scale: 0.97 }}
-                      transition={{
-                        type: "spring",
-                        stiffness: 400,
-                        damping: 18,
-                      }}
-                      className="group relative flex items-center gap-3 px-3.5 py-2.5 sm:px-4 sm:py-3 rounded-xl bg-slate-900/70 border border-slate-800/80 cursor-pointer select-none transition-colors"
+                      style={{
+                        "--skill-border": `${skill.brandColor}80`,
+                        "--skill-shadow": `0 14px 28px -4px ${skill.brandColor}38, 0 0 16px ${skill.brandColor}24`,
+                      } as React.CSSProperties}
+                      className="group relative flex items-center gap-3 px-3.5 py-2.5 sm:px-4 sm:py-3 rounded-xl bg-slate-900/70 border border-slate-800/80 select-none transition-[transform,border-color,box-shadow] hover:border-(--skill-border) hover:shadow-(--skill-shadow) motion-safe:hover:-translate-y-1 motion-safe:hover:scale-105"
                     >
                       {/* Authentic Brand Logo */}
                       <div
@@ -631,7 +616,7 @@ export function Skills() {
                           {skill.tag}
                         </span>
                       </div>
-                    </motion.div>
+                    </div>
                   ))}
                 </div>
               </div>

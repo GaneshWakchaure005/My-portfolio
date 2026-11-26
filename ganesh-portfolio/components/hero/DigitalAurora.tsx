@@ -113,13 +113,9 @@ const auroraFragmentShader = `
 function AuroraMesh({
   cursorPosRef,
   isCursorActiveRef,
-  isReducedMotion,
-  isMobile,
 }: {
   cursorPosRef: React.RefObject<THREE.Vector3>;
   isCursorActiveRef: React.RefObject<boolean>;
-  isReducedMotion: boolean;
-  isMobile: boolean;
 }) {
   const meshRef = useRef<THREE.Mesh>(null);
   const materialRef = useRef<THREE.ShaderMaterial>(null);
@@ -147,17 +143,15 @@ function AuroraMesh({
     const initTime = initTimerRef.current;
 
     // Initialization: fades in from 200ms to 1000ms
-    const progress = isReducedMotion
-      ? 1
-      : THREE.MathUtils.clamp((initTime - 0.2) / 0.8, 0, 1);
+    const progress = THREE.MathUtils.clamp((initTime - 0.2) / 0.8, 0, 1);
 
     if (materialRef.current) {
-      materialRef.current.uniforms.uTime.value += isReducedMotion ? delta * 0.2 : delta;
+      materialRef.current.uniforms.uTime.value += delta;
       materialRef.current.uniforms.uInitProgress.value = progress;
       materialRef.current.uniforms.uResolution.value.set(size.width, size.height);
 
       const cursor = cursorPosRef.current;
-      const isActive = isCursorActiveRef.current && !isReducedMotion;
+      const isActive = isCursorActiveRef.current;
 
       if (cursor && isActive) {
         // Map 3D cursor position to shader normalized space
@@ -194,13 +188,9 @@ function AuroraMesh({
 }
 
 function AuroraScene({
-  isMobile,
-  isReducedMotion,
   cursorPosRef,
   isCursorActiveRef,
 }: {
-  isMobile: boolean;
-  isReducedMotion: boolean;
   cursorPosRef: React.RefObject<THREE.Vector3>;
   isCursorActiveRef: React.RefObject<boolean>;
 }) {
@@ -208,7 +198,7 @@ function AuroraScene({
 
   useFrame((state) => {
     // Subtle mouse parallax on aurora group
-    if (groupRef.current && !isReducedMotion && isCursorActiveRef.current) {
+    if (groupRef.current && isCursorActiveRef.current) {
       const targetParallaxX = state.pointer.x * (AURORA_CONFIG.PARALLAX.AURORA * 0.02);
       const targetParallaxY = state.pointer.y * (AURORA_CONFIG.PARALLAX.AURORA * 0.02);
       groupRef.current.position.x += (targetParallaxX - groupRef.current.position.x) * 0.06;
@@ -222,63 +212,40 @@ function AuroraScene({
       <AuroraMesh
         cursorPosRef={cursorPosRef}
         isCursorActiveRef={isCursorActiveRef}
-        isReducedMotion={isReducedMotion}
-        isMobile={isMobile}
       />
 
       {/* Atmospheric Particles & Light Streaks */}
       <AuroraParticles
-        isMobile={isMobile}
         cursorPosRef={cursorPosRef}
         isCursorActiveRef={isCursorActiveRef}
-        isReducedMotion={isReducedMotion}
       />
     </group>
   );
 }
 
 interface DigitalAuroraProps {
-  containerRef: React.RefObject<HTMLDivElement | null>;
-  mouseDataRef: React.RefObject<{
-    normX: number;
-    normY: number;
-    pixelX: number;
-    pixelY: number;
-    isActive: boolean;
-  }>;
+  containerRef: React.RefObject<HTMLElement | null>;
 }
 
-export function DigitalAurora({ containerRef, mouseDataRef }: DigitalAuroraProps) {
-  const [mounted, setMounted] = useState(false);
-  const [isMobile, setIsMobile] = useState(false);
-  const [isReducedMotion, setIsReducedMotion] = useState(false);
-
-  const cursorPosRef = useRef<THREE.Vector3>(new THREE.Vector3());
-  const isCursorActiveRef = useRef<boolean>(false);
-
-  useEffect(() => {
-    setMounted(true);
-
-    const checkMobile = () => {
-      setIsMobile(window.innerWidth < 768);
-    };
-
-    const checkReducedMotion = () => {
-      setIsReducedMotion(
-        window.matchMedia("(prefers-reduced-motion: reduce)").matches
-      );
-    };
-
-    checkMobile();
-    checkReducedMotion();
-
-    window.addEventListener("resize", checkMobile);
-    return () => window.removeEventListener("resize", checkMobile);
-  }, []);
+export function DigitalAurora({ containerRef }: DigitalAuroraProps) {
+  const [isVisible, setIsVisible] = useState(true);
+  const cursorPosRef = useRef(new THREE.Vector3());
+  const isCursorActiveRef = useRef(false);
 
   useEffect(() => {
     const container = containerRef.current;
-    if (!container || isMobile) return;
+    if (!container) return;
+
+    const observer = new IntersectionObserver(([entry]) => {
+      setIsVisible(entry.isIntersecting);
+    });
+    observer.observe(container);
+    return () => observer.disconnect();
+  }, [containerRef]);
+
+  useEffect(() => {
+    const container = containerRef.current;
+    if (!container) return;
 
     const handlePointerMove = (e: PointerEvent) => {
       const rect = container.getBoundingClientRect();
@@ -310,11 +277,7 @@ export function DigitalAurora({ containerRef, mouseDataRef }: DigitalAuroraProps
       container.removeEventListener("pointermove", handlePointerMove);
       container.removeEventListener("pointerleave", handlePointerLeave);
     };
-  }, [containerRef, isMobile]);
-
-  if (!mounted) {
-    return <div className="absolute inset-0 bg-[#020814]" />;
-  }
+  }, [containerRef]);
 
   return (
     <div className="absolute inset-0 z-10 pointer-events-none overflow-hidden opacity-70">
@@ -325,11 +288,10 @@ export function DigitalAurora({ containerRef, mouseDataRef }: DigitalAuroraProps
           antialias: true,
           powerPreference: "high-performance",
         }}
-        dpr={typeof window !== "undefined" ? Math.min(window.devicePixelRatio, 2) : 1}
+        dpr={[1, 1.5]}
+        frameloop={isVisible ? "always" : "never"}
       >
         <AuroraScene
-          isMobile={isMobile}
-          isReducedMotion={isReducedMotion}
           cursorPosRef={cursorPosRef}
           isCursorActiveRef={isCursorActiveRef}
         />

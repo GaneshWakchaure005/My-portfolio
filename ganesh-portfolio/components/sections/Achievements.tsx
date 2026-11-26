@@ -1,7 +1,5 @@
-"use client";
-
 import React from "react";
-import { Terminal, Award, Trophy, Code, ShieldCheck } from "lucide-react";
+import { Award, Trophy, Code, ShieldCheck } from "lucide-react";
 import { ACHIEVEMENTS } from "@/lib/constants";
 
 const ICONS = [Trophy, Code, ShieldCheck, Award];
@@ -10,7 +8,7 @@ export function Achievements() {
   return (
     <section
       id="achievements"
-      aria-label="Awards & Milestones"
+      aria-labelledby="achievements-heading"
       className="relative w-full py-28 px-4 sm:px-10 lg:px-16 border-t border-slate-900 bg-[#020814] overflow-hidden"
     >
       <div className="max-w-7xl mx-auto">
@@ -21,16 +19,10 @@ export function Achievements() {
             <span>HONORS & RECOGNITION</span>
           </div>
 
-          <h2 className="text-3xl sm:text-4xl md:text-5xl font-bold tracking-tight font-sans text-white">
-            Engineering milestones &{" "}
-            <span className="text-amber-400 bg-gradient-to-r from-amber-400 to-yellow-400 bg-clip-text text-transparent">
-              distinctions.
-            </span>
+          <h2 id="achievements-heading" className="text-3xl sm:text-4xl md:text-5xl font-bold tracking-tight font-sans text-white">
+            Awards &{" "}
+            <span className="text-amber-400 bg-gradient-to-r from-amber-400 to-yellow-400 bg-clip-text text-transparent">Achievements</span>
           </h2>
-
-          <p className="text-slate-400 max-w-2xl text-sm sm:text-base mt-4 leading-relaxed font-normal">
-            Competitive hackathons, open source packages, and verified industry credentials.
-          </p>
         </div>
 
         {/* 4 Cards Grid */}

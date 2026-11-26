@@ -1,213 +1,30 @@
-"use client";
-
-import React, { useRef, useState, useEffect } from "react";
-import Image from "next/image";
-import { motion, useMotionValue, useSpring, useTransform } from "framer-motion";
 import { Terminal, GitBranch } from "lucide-react";
-import { PORTRAIT_CONFIG } from "@/lib/constants";
 
-interface PortraitProps {
-  containerRef: React.RefObject<HTMLDivElement | null>;
-}
-
-export function Portrait({ containerRef }: PortraitProps) {
-  const [isHovered, setIsHovered] = useState(false);
-  const [isMobile, setIsMobile] = useState(false);
-  const [isReducedMotion, setIsReducedMotion] = useState(false);
-
-  const portraitRef = useRef<HTMLDivElement>(null);
-
-  // Mouse normalized values (-1 to 1) for 3D parallax & tilt
-  const mouseX = useMotionValue(0);
-  const mouseY = useMotionValue(0);
-
-  // Spring physics configuration for organic fluid response
-  const springConfig = { damping: 22, stiffness: 140, mass: 0.7 };
-  const smoothX = useSpring(mouseX, springConfig);
-  const smoothY = useSpring(mouseY, springConfig);
-
-  // 3D Parallax translation: X: ±14px, Y: ±8px
-  const translateX = useTransform(
-    smoothX,
-    [-1, 1],
-    [-PORTRAIT_CONFIG.SHIFT_MAX_X, PORTRAIT_CONFIG.SHIFT_MAX_X]
-  );
-  const translateY = useTransform(
-    smoothY,
-    [-1, 1],
-    [-PORTRAIT_CONFIG.SHIFT_MAX_Y, PORTRAIT_CONFIG.SHIFT_MAX_Y]
-  );
-
-  // Subtle 3D tilt: rotateX: ±3.5 deg, rotateY: ±4.5 deg
-  const rotateX = useTransform(
-    smoothY,
-    [-1, 1],
-    [PORTRAIT_CONFIG.TILT_MAX_X, -PORTRAIT_CONFIG.TILT_MAX_X]
-  );
-  const rotateY = useTransform(
-    smoothX,
-    [-1, 1],
-    [-PORTRAIT_CONFIG.TILT_MAX_Y, PORTRAIT_CONFIG.TILT_MAX_Y]
-  );
-
-  // Terminal parallax layer offset for enhanced depth
-  const terminalTranslateX = useTransform(smoothX, [-1, 1], [-6, 6]);
-  const terminalTranslateY = useTransform(smoothY, [-1, 1], [-4, 4]);
-
-  // Ambient aura parallax offset
-  const auraX = useTransform(smoothX, [-1, 1], [-20, 20]);
-  const auraY = useTransform(smoothY, [-1, 1], [-15, 15]);
-
-  // Virtual studio light position across the portrait (percentage 0 to 100)
-  const [lightPos, setLightPos] = useState({ x: 50, y: 35 });
-
-  useEffect(() => {
-    const checkMobile = () => {
-      setIsMobile(window.innerWidth < 1024);
-    };
-    const checkReducedMotion = () => {
-      setIsReducedMotion(
-        window.matchMedia("(prefers-reduced-motion: reduce)").matches
-      );
-    };
-
-    checkMobile();
-    checkReducedMotion();
-
-    window.addEventListener("resize", checkMobile);
-    return () => window.removeEventListener("resize", checkMobile);
-  }, []);
-
-  useEffect(() => {
-    const container = containerRef.current;
-    if (!container || isMobile || isReducedMotion) return;
-
-    const handlePointerMove = (e: PointerEvent) => {
-      const rect = container.getBoundingClientRect();
-      const normX = ((e.clientX - rect.left) / rect.width) * 2 - 1;
-      const normY = ((e.clientY - rect.top) / rect.height) * 2 - 1;
-
-      mouseX.set(normX);
-      mouseY.set(normY);
-
-      // Track cursor relative to portrait for virtual studio lighting
-      if (portraitRef.current) {
-        const pRect = portraitRef.current.getBoundingClientRect();
-        const pX = ((e.clientX - pRect.left) / pRect.width) * 100;
-        const pY = ((e.clientY - pRect.top) / pRect.height) * 100;
-
-        const isNear =
-          e.clientX >= pRect.left - 80 &&
-          e.clientX <= pRect.right + 80 &&
-          e.clientY >= pRect.top - 80 &&
-          e.clientY <= pRect.bottom + 80;
-
-        setIsHovered(isNear);
-        setLightPos({
-          x: Math.max(10, Math.min(90, pX)),
-          y: Math.max(10, Math.min(90, pY)),
-        });
-      }
-    };
-
-    const handlePointerLeave = () => {
-      mouseX.set(0);
-      mouseY.set(0);
-      setIsHovered(false);
-      setLightPos({ x: 50, y: 35 });
-    };
-
-    container.addEventListener("pointermove", handlePointerMove, {
-      passive: true,
-    });
-    container.addEventListener("pointerleave", handlePointerLeave);
-
-    return () => {
-      container.removeEventListener("pointermove", handlePointerMove);
-      container.removeEventListener("pointerleave", handlePointerLeave);
-    };
-  }, [containerRef, isMobile, isReducedMotion, mouseX, mouseY]);
-
-  const handleLocalPointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (isMobile || isReducedMotion) return;
-    const rect = e.currentTarget.getBoundingClientRect();
-    const normX = ((e.clientX - rect.left) / rect.width) * 2 - 1;
-    const normY = ((e.clientY - rect.top) / rect.height) * 2 - 1;
-    mouseX.set(normX);
-    mouseY.set(normY);
-    setIsHovered(true);
-
-    const pX = ((e.clientX - rect.left) / rect.width) * 100;
-    const pY = ((e.clientY - rect.top) / rect.height) * 100;
-    setLightPos({
-      x: Math.max(10, Math.min(90, pX)),
-      y: Math.max(10, Math.min(90, pY)),
-    });
-  };
-
-  const handleLocalPointerLeave = () => {
-    if (isMobile || isReducedMotion) return;
-    mouseX.set(0);
-    mouseY.set(0);
-    setIsHovered(false);
-    setLightPos({ x: 50, y: 35 });
-  };
-
+export function Portrait() {
   return (
     <div
-      ref={portraitRef}
-      onPointerMove={handleLocalPointerMove}
-      onPointerLeave={handleLocalPointerLeave}
       className="relative flex items-center justify-center w-full select-none py-2"
-      style={{
-        perspective: 1200,
-      }}
     >
-      {/* 3D Interactive Card Container */}
-      <motion.div
-        style={{
-          x: translateX,
-          y: translateY,
-          rotateX: isReducedMotion ? 0 : rotateX,
-          rotateY: isReducedMotion ? 0 : rotateY,
-          transformStyle: "preserve-3d",
-        }}
-        whileHover={{ scale: 1.015 }}
-        transition={{ duration: 0.3 }}
-        className="relative w-full max-w-[440px] sm:max-w-[480px] flex flex-col items-center justify-end"
-      >
-        {/* Ambient Backlight Glow that tracks cursor */}
-        <motion.div
-          style={{
-            x: auraX,
-            y: auraY,
-          }}
-          className="absolute -inset-4 sm:-inset-6 rounded-full bg-gradient-to-tr from-cyan-500/20 via-blue-600/15 to-indigo-600/20 blur-2xl pointer-events-none -z-10 transition-opacity duration-500"
-          animate={{
-            opacity: isHovered ? 0.85 : 0.45,
-          }}
-        />
+      <div className="hero-portrait-card relative w-full max-w-[440px] sm:max-w-[480px] flex flex-col items-center justify-end">
+        <div className="absolute -inset-4 sm:-inset-6 rounded-full bg-gradient-to-tr from-cyan-500/20 via-blue-600/15 to-indigo-600/20 blur-2xl opacity-50 pointer-events-none -z-10" />
 
         {/* Image Box with Bottom Cutout Engagement */}
         <div className="relative w-full overflow-hidden rounded-2xl border border-cyan-500/10 shadow-[0_20px_50px_rgba(0,0,0,0.7)] group">
-          <Image
-            src="/images/ganesh-png.webp"
-            loading="eager"
-            alt="Ganesh Wakchaure - Full Stack Developer"
-            width={500}
-            height={500}
-            priority
+          {/* The LCP image uses pre-sized WebP files so a cold request needs no image transformation. */}
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src="/images/ganesh-portrait-800.webp"
+            srcSet="/images/ganesh-portrait-400.webp 400w, /images/ganesh-portrait-800.webp 800w, /images/ganesh-portrait-1200.webp 1200w"
+            sizes="(max-width: 479px) calc(100vw - 40px), (max-width: 639px) 440px, (max-width: 1023px) 480px, (max-width: 1279px) 35vw, 460px"
+            fetchPriority="high"
+            decoding="async"
+            alt="Ganesh Wakchaure, full stack developer"
+            width={800}
+            height={731}
             className="w-full h-auto object-cover select-none transition-transform duration-700 ease-out group-hover:scale-[1.02]"
           />
 
-          {/* Interactive virtual studio spotlight overlay */}
-          <div
-            className="absolute inset-0 pointer-events-none transition-opacity duration-500"
-            style={{
-              background: `radial-gradient(circle 320px at ${lightPos.x}% ${lightPos.y}%, rgba(56, 189, 248, 0.14), transparent 70%)`,
-              opacity: isHovered ? 1 : 0.4,
-            }}
-          />
+          <div className="hero-portrait-light absolute inset-0 pointer-events-none" aria-hidden="true" />
 
           {/* Bottom gradient mask: Blends sharp horizontal cutoff into background seamlessly */}
           <div className="absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-[#020814] via-[#020814]/85 to-transparent pointer-events-none z-10" />
@@ -217,12 +34,8 @@ export function Portrait({ containerRef }: PortraitProps) {
         </div>
 
         {/* Command Line Terminal UI Docked at the Bottom Edge */}
-        <motion.div
-          style={{
-            x: terminalTranslateX,
-            y: terminalTranslateY,
-            transform: "translateZ(28px)",
-          }}
+        <div
+          aria-hidden="true"
           className="absolute bottom-2 sm:bottom-3 inset-x-2 sm:inset-x-4 z-20 rounded-xl bg-[#030712]/92 backdrop-blur-md border border-cyan-500/30 hover:border-cyan-400/60 shadow-[0_12px_36px_rgba(0,0,0,0.85),0_0_24px_rgba(6,182,212,0.18)] transition-all duration-300 group/term"
         >
           {/* Terminal Window Header Bar */}
@@ -268,8 +81,8 @@ export function Portrait({ containerRef }: PortraitProps) {
               <span className="inline-block w-1.5 sm:w-2 h-3.5 bg-cyan-400 ml-1.5 animate-pulse align-middle" />
             </div>
           </div>
-        </motion.div>
-      </motion.div>
+        </div>
+      </div>
     </div>
   );
 }
